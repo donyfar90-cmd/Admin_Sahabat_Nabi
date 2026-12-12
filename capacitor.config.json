@@ -1,0 +1,8 @@
+{
+  "appId": "id.sahabatnabiku.admin",
+  "appName": "Admin Sahabat Nabiku",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
