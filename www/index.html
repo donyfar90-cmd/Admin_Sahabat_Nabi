@@ -1,1 +1,599 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c776b" />
+  <title>Admin Sahabat Nabiku</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f6f8f3;
+      --paper: #fffefa;
+      --green: #0c776b;
+      --deep: #124e48;
+      --gold: #f2d99d;
+      --text: #183c38;
+      --muted: #687b75;
+      --line: #dfe8e2;
+      --danger: #b83b3b;
+      --danger-bg: #fdecec;
+      --ok-bg: #e3f3eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg);
+      padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, #0d5c54, #0c776b);
+      color: var(--gold); display: grid; place-items: center;
+      font-size: 20px; font-weight: 800;
+    }
+    .brand b { display: block; font-size: 16px; color: var(--deep); }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .pill-status {
+      font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 20px;
+      background: var(--ok-bg); color: var(--green);
+    }
+    .pill-status.off { background: var(--danger-bg); color: var(--danger); }
 
+    .view { display: none; padding: 16px 18px 24px; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--deep);
+    }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+    .stat-box b { display: block; font-size: 22px; color: var(--deep); }
+    .stat-box span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-box.avail b { color: var(--green); }
+    .stat-box.used b { color: var(--danger); }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1.5px solid #cfdcd4;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(12, 119, 107, .14);
+    }
+    textarea {
+      min-height: 135px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1.3fr .7fr; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 12px;
+      padding: 12px 15px;
+      font: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--green); color: #fff; flex: 1; }
+    .btn-gold { background: var(--gold); color: #20463e; }
+    .btn-soft { background: #e5f1eb; color: var(--deep); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 36px; border-radius: 10px; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .filter-bar input { flex: 1; }
+    .filter-bar select { width: 135px; }
+
+    .code-list { display: grid; gap: 10px; }
+    .code-item {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .code-str {
+      font-family: ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--deep);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .badge.avail { background: var(--ok-bg); color: var(--green); }
+    .badge.used { background: var(--danger-bg); color: var(--danger); }
+    .code-meta {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-all;
+    }
+    .code-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: min(720px, 100%);
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; color: var(--muted);
+      flex-direction: column; gap: 2px;
+      font-size: 11px; min-width: 74px; padding: 6px;
+    }
+    .nav-btn span { font-size: 20px; line-height: 1.1; }
+    .nav-btn.active { color: var(--green); font-weight: 800; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 86px;
+      transform: translate(-50%, 16px);
+      background: #183c38; color: #fff;
+      padding: 11px 16px; border-radius: 13px;
+      font-size: 13px; opacity: 0; pointer-events: none;
+      transition: .25s; z-index: 50; max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <b>Admin Sahabat Nabiku</b>
+          <small>Panel Manajemen Kode Aktivasi</small>
+        </div>
+      </div>
+      <span id="connPill" class="pill-status off">Belum Terhubung</span>
+    </header>
+
+    <!-- TAB 1: MONITORING & DAFTAR KODE -->
+    <section id="view-monitor" class="view active">
+      <div class="stats">
+        <div class="stat-box"><b id="statTotal">0</b><span>Total Kode</span></div>
+        <div class="stat-box avail"><b id="statAvail">0</b><span>Tersedia</span></div>
+        <div class="stat-box used"><b id="statUsed">0</b><span>Terpakai</span></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <h2 style="margin:0">Daftar Kode Aktivasi</h2>
+          <div style="display:flex;gap:6px">
+            <button class="btn-soft btn-sm" type="button" onclick="exportCSV()">Export CSV</button>
+            <button class="btn-primary btn-sm" type="button" id="refreshBtn" onclick="fetchStatus()">↻ Muat Ulang</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input id="searchCode" type="search" placeholder="Cari kode atau ID perangkat..." oninput="renderList()" />
+          <select id="filterStatus" onchange="renderList()">
+            <option value="all">Semua</option>
+            <option value="avail">Tersedia</option>
+            <option value="used">Terpakai</option>
+          </select>
+        </div>
+        <div id="codeList" class="code-list">
+          <div class="empty">Masukkan <b>ADMIN_SECRET</b> di tab Pengaturan lalu tekan <b>Muat Ulang</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BUAT / GENERATE KODE -->
+    <section id="view-generate" class="view">
+      <div class="card">
+        <h2>Generate atau Buat Kode Manual</h2>
+        <p class="sub">Buat kode acak secara otomatis atau ketik kode khusus pembeli sendiri (1 baris = 1 kode), lalu simpan ke Cloudflare KV.</p>
+
+        <div class="row-2">
+          <div>
+            <label for="prefixInput">Awalan (Prefix)</label>
+            <input id="prefixInput" value="NABIKU-26" placeholder="NABIKU-26" />
+          </div>
+          <div>
+            <label for="countInput">Jumlah</label>
+            <input id="countInput" type="number" min="1" max="100" value="10" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-gold" type="button" onclick="generateRandomCodes()">⚡ Generate Kode Acak</button>
+          <button class="btn-soft" type="button" onclick="copyGenerated()">Salin Semua</button>
+        </div>
+
+        <label for="codesTextarea">Daftar Kode Siap Simpan (Bisa Diedit Manual)</label>
+        <textarea id="codesTextarea" placeholder="NABIKU-26X1&#10;NABIKU-26X2&#10;SN-KELUARGA-01"></textarea>
+
+        <div class="btn-row">
+          <button class="btn-primary" type="button" id="saveCodesBtn" onclick="uploadCodes()">☁ Simpan ke Server Sahabat Nabiku</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENGATURAN KONEKSI WORKER -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Koneksi Cloudflare Worker</h2>
+        <p class="sub">Hubungkan aplikasi admin ini ke Worker autentikasi aplikasi <b>Sahabat Nabiku</b>.</p>
+
+        <label for="workerUrlInput">URL Worker Aktivasi</label>
+        <input id="workerUrlInput" type="url" value="https://sahabat-nabiku-auth.kolekmsj.workers.dev" />
+
+        <label for="secretInput">ADMIN_SECRET</label>
+        <input id="secretInput" type="password" placeholder="Masukkan kata sandi ADMIN_SECRET" />
+
+        <div class="btn-row">
+          <button class="btn-primary" type="button" onclick="saveSettings()">Simpan & Hubungkan</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="monitor" onclick="switchTab('monitor')"><span>▤</span>Status Kode</button>
+      <button class="nav-btn" data-tab="generate" onclick="switchTab('generate')"><span>＋</span>Buat Kode</button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>⚙</span>Koneksi</button>
+    </nav>
+  </div>
+
+  <script>
+    const DEFAULT_WORKER = "https://sahabat-nabiku-auth.kolekmsj.workers.dev";
+    const CFG_KEY = "sn_admin_cfg_v1";
+    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    let allCodes = [];
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        return {
+          workerUrl: (raw.workerUrl || DEFAULT_WORKER).replace(/\/+$/, ""),
+          secret: raw.secret || ""
+        };
+      } catch {
+        return { workerUrl: DEFAULT_WORKER, secret: "" };
+      }
+    }
+
+    function saveSettings() {
+      const workerUrl = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "") || DEFAULT_WORKER;
+      const secret = document.getElementById("secretInput").value.trim();
+      if (!secret) {
+        toast("Masukkan ADMIN_SECRET terlebih dahulu.");
+        return;
+      }
+      localStorage.setItem(CFG_KEY, JSON.stringify({ workerUrl, secret }));
+      toast("Pengaturan disimpan. Memeriksa koneksi...");
+      switchTab("monitor");
+      fetchStatus();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    }
+
+    function setConnected(ok) {
+      const pill = document.getElementById("connPill");
+      pill.textContent = ok ? "Terhubung" : "Belum Terhubung";
+      pill.classList.toggle("off", !ok);
+    }
+
+    async function fetchStatus() {
+      const { workerUrl, secret } = getConfig();
+      if (!secret) {
+        setConnected(false);
+        switchTab("settings");
+        toast("Isi ADMIN_SECRET di tab Koneksi.");
+        return;
+      }
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${workerUrl}/api/admin/status?secret=${encodeURIComponent(secret)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setConnected(false);
+          toast(data.message || "Gagal autentikasi ADMIN_SECRET.");
+          return;
+        }
+        setConnected(true);
+        allCodes = Array.isArray(data.codes) ? data.codes : [];
+        document.getElementById("statTotal").textContent = data.total ?? allCodes.length;
+        document.getElementById("statAvail").textContent = data.availableCount ?? allCodes.filter(x => !x.used).length;
+        document.getElementById("statUsed").textContent = data.usedCount ?? allCodes.filter(x => x.used).length;
+        renderList();
+        toast("Data kode diperbarui.");
+      } catch {
+        setConnected(false);
+        toast("Gagal terhubung ke server Worker.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderList() {
+      const box = document.getElementById("codeList");
+      const q = document.getElementById("searchCode").value.trim().toUpperCase();
+      const filter = document.getElementById("filterStatus").value;
+
+      const filtered = allCodes.filter(item => {
+        if (filter === "avail" && item.used) return false;
+        if (filter === "used" && !item.used) return false;
+        if (!q) return true;
+        return item.code.includes(q) || (item.usedByDeviceId || "").toUpperCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="empty">Tidak ada kode yang sesuai filter.</div>';
+        return;
+      }
+
+      box.innerHTML = "";
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "code-item";
+
+        const metaText = item.used
+          ? `Perangkat: ${item.usedByDeviceId || "-"}
+Waktu: ${item.usedAt ? new Date(item.usedAt).toLocaleString("id-ID") : "-"}`
+          : "Siap diberikan ke pengguna (1x aktivasi)";
+
+        card.innerHTML = `
+          <div class="code-head">
+            <span class="code-str">${item.code}</span>
+            <span class="badge ${item.used ? "used" : "avail"}">${item.used ? "TERPAKAI" : "TERSEDIA"}</span>
+          </div>
+          <div class="code-meta">${metaText.replace("\n", "<br>")}</div>
+        `;
+
+        if (!item.used) {
+          const actions = document.createElement("div");
+          actions.className = "code-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "btn-soft btn-sm";
+          copyBtn.type = "button";
+          copyBtn.textContent = "Salin Kode";
+          copyBtn.onclick = () => copyText(item.code, `Kode ${item.code} disalin`);
+
+          const waBtn = document.createElement("button");
+          waBtn.className = "btn-gold btn-sm";
+          waBtn.type = "button";
+          waBtn.textContent = "Kirim WhatsApp";
+          waBtn.onclick = () => shareWhatsApp(item.code);
+
+          actions.append(copyBtn, waBtn);
+          card.append(actions);
+        }
+
+        box.append(card);
+      });
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast(successMsg);
+    }
+
+    function shareWhatsApp(code) {
+      const msg = [
+        "Assalamu'alaikum warahmatullahi wabarakatuh.",
+        "",
+        "Berikut kode aktivasi aplikasi *Sahabat Nabiku* Anda:",
+        `*${code}*`,
+        "",
+        "Catatan: Kode ini berlaku *1 kali pakai* untuk 1 perangkat."
+      ].join("\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function generateRandomCodes() {
+      const prefix = (document.getElementById("prefixInput").value || "NABIKU").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      const count = Math.min(100, Math.max(1, Number(document.getElementById("countInput").value) || 10));
+      const existing = new Set(allCodes.map(x => x.code));
+      const generated = new Set();
+
+      while (generated.size < count) {
+        let suffix = "";
+        for (let i = 0; i < 4; i++) {
+          suffix += CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+        const candidate = `${prefix}-${suffix}`;
+        if (!existing.has(candidate)) {
+          generated.add(candidate);
+        }
+      }
+
+      document.getElementById("codesTextarea").value = [...generated].join("\n");
+      toast(`${generated.size} kode baru berhasil dibuat.`);
+    }
+
+    function copyGenerated() {
+      const val = document.getElementById("codesTextarea").value.trim();
+      if (!val) return toast("Belum ada kode di kotak teks.");
+      copyText(val, "Semua kode di kotak teks disalin.");
+    }
+
+    async function uploadCodes() {
+      const { workerUrl, secret } = getConfig();
+      if (!secret) {
+        switchTab("settings");
+        toast("Isi ADMIN_SECRET di tab Koneksi terlebih dahulu.");
+        return;
+      }
+
+      const codes = [...new Set(
+        document.getElementById("codesTextarea").value
+          .split(/\r?\n|,/)
+          .map(s => s.trim().toUpperCase())
+          .filter(Boolean)
+      )];
+
+      if (!codes.length) {
+        toast("Masukkan atau generate minimal 1 kode.");
+        return;
+      }
+
+      const btn = document.getElementById("saveCodesBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${workerUrl}/api/admin/create-codes`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${secret}`
+          },
+          body: JSON.stringify({ codes })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          toast(data.message || "Gagal menyimpan kode ke server.");
+          return;
+        }
+        toast(`${data.created.length} kode berhasil disimpan ke KV!`);
+        document.getElementById("codesTextarea").value = "";
+        switchTab("monitor");
+        fetchStatus();
+      } catch {
+        toast("Gagal terhubung ke server Worker.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportCSV() {
+      if (!allCodes.length) {
+        toast("Belum ada data kode untuk diexport.");
+        return;
+      }
+      const rows = [["Kode", "Status", "ID Perangkat", "Waktu Aktivasi"]];
+      allCodes.forEach(c => {
+        rows.push([
+          c.code,
+          c.used ? "TERPAKAI" : "TERSEDIA",
+          c.usedByDeviceId || "",
+          c.usedAt || ""
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kode-sahabat-nabiku-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("File CSV diunduh.");
+    }
+
+    // Init
+    (function init() {
+      const cfg = getConfig();
+      document.getElementById("workerUrlInput").value = cfg.workerUrl;
+      document.getElementById("secretInput").value = cfg.secret;
+      if (cfg.secret) {
+        fetchStatus();
+      }
+    })();
+  </script>
+</body>
+</html>

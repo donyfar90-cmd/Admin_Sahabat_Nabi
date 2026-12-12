@@ -1,0 +1,15 @@
+{
+  "name": "Admin Sahabat Nabiku",
+  "short_name": "SN Admin",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f6f8f3",
+  "theme_color": "#0c776b",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
